@@ -1,0 +1,13 @@
+ref-linuxduobench/
+out/
+*.img
+*.tar.gz
+*.tar.zst
+# kernel source trees and build output
+kernel/linux/
+kernel/linux-619/
+kernel/out-*/
+out-*/
+# Microsoft firmware/recovery images and private notes
+ref/DuoProject/
+ref/chat

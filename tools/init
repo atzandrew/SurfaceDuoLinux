@@ -1,0 +1,144 @@
+#!/bin/sh
+# Minimal init for Surface Duo 1 RAM boot testing.
+# Brings up: USB gadget networking, SSH, serial console.
+export PATH=/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/bin:/sbin
+
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+mkdir -p /dev/pts /sys/kernel/config /sys/kernel/debug /tmp /run /var/log /var/run
+mount -t devpts devpts /dev/pts
+mount -t configfs none /sys/kernel/config
+mount -t debugfs none /sys/kernel/debug
+mount -t tmpfs tmpfs /tmp
+
+echo "sd1-linux init" > /dev/kmsg
+hostname sd1
+
+# Load panel and touch modules if built as modules
+for m in panel-microsoft-surface-duo spi-hid-duo; do
+  [ -f /lib/modules/$m.ko ] && insmod /lib/modules/$m.ko 2>/dev/null
+done
+
+# USB gadget: NCM networking
+G=/sys/kernel/config/usb_gadget/sd1
+mkdir -p $G
+cd $G
+echo 0x1d6b > idVendor   # Linux Foundation
+echo 0x0105 > idProduct   # NCM gadget
+mkdir -p strings/0x409 configs/c.1/strings/0x409
+echo "Surface Duo 1 Linux" > strings/0x409/product
+echo "sd1-linux" > strings/0x409/serialnumber
+mkdir -p functions/ncm.usb0
+echo "ncm" > configs/c.1/strings/0x409/configuration
+ln -s functions/ncm.usb0 configs/c.1/ 2>/dev/null
+
+# Wait for UDC
+for i in $(seq 1 30); do
+  UDC=$(ls /sys/class/udc 2>/dev/null | head -1)
+  [ -n "$UDC" ] && break
+  sleep 1
+done
+[ -n "$UDC" ] && echo "$UDC" > UDC 2>/dev/null
+
+# Bring up USB network interface
+IF=$(cat $G/functions/ncm.usb0/ifname 2>/dev/null)
+IF=${IF:-usb0}
+for i in $(seq 1 40); do
+  [ -e /sys/class/net/$IF ] && break
+  # also try any usb* interface
+  for f in /sys/class/net/usb*; do
+    [ -e "$f" ] && IF=$(basename "$f") && break 2
+  done
+  sleep 0.5
+done
+ip link set lo up
+if [ -e /sys/class/net/$IF ]; then
+  ip link set $IF up
+  ip addr add 169.254.66.1/16 dev $IF
+  ip addr add 10.66.0.1/24 dev $IF
+  echo "sd1-linux: usb $IF up" > /dev/kmsg
+else
+  echo "sd1-linux: WARNING no usb net interface found" > /dev/kmsg
+  # list what we have
+  ls /sys/class/net/ > /dev/kmsg 2>&1
+fi
+
+# Start dropbear SSH
+mkdir -p /etc/dropbear /root
+[ -f /etc/dropbear/dropbear_ed25519_host_key ] || \
+  dropbearkey -t ed25519 -f /etc/dropbear/dropbear_ed25519_host_key >/dev/kmsg 2>&1
+# Persistent nc shell on port 9999 (respawns after each connection)
+(while true; do nc -l -p 9999 -e /bin/sh 2>/dev/null; done) &
+echo "sd1-linux: nc shell on :9999" > /dev/kmsg
+# Dump pstore from previous crash (if any)
+mkdir -p /sys/fs/pstore
+mount -t pstore pstore /sys/fs/pstore 2>/dev/null
+if ls /sys/fs/pstore/dmesg-ramoops-* >/dev/null 2>&1; then
+  echo "sd1-linux: PSTORE HAS PREVIOUS CRASH LOG" > /dev/kmsg
+fi
+# SSH: pre-create the host key directory and try dropbear
+mkdir -p /etc/dropbear /root/.ssh
+dropbearkey -t rsa -f /etc/dropbear/dropbear_rsa_host_key >/dev/null 2>&1
+if dropbear -R -B -p 22 2>/dev/kmsg; then
+  echo "sd1-linux: sshd on :22" > /dev/kmsg
+else
+  echo "sd1-linux: dropbear failed ($?)" > /dev/kmsg
+fi
+
+# Power key held 5 s: power off
+(
+  for i in $(seq 1 20); do
+    for e in /sys/class/input/event*; do
+      grep -q pwrkey $e/device/name 2>/dev/null && PK=/dev/input/$(basename $e) && break 2
+    done
+    sleep 1
+  done
+  if [ -n "$PK" ]; then
+    echo "sd1-linux: power key on $PK (hold 5 s to power off)" > /dev/kmsg
+    # struct input_event on arm64: sec(8) usec(8) type(2) code(2) value(4), read as u16 words
+    # Fire after 5 s held, not on release: the PMIC hard-resets at ~10 s held
+    exec 3< $PK
+    n=0
+    while :; do
+      set -- $(dd bs=24 count=1 <&3 2>/dev/null | od -An -tu2 -v)
+      [ $# -eq 12 ] || continue
+      [ $9 -eq 1 ] && [ ${10} -eq 116 ] || continue
+      n=$((n + 1))
+      if [ ${11} -eq 1 ]; then
+        echo $n > /run/pwrkey-down
+        ( sleep 5
+          [ "$(cat /run/pwrkey-down 2>/dev/null)" = $n ] || exit 0
+          echo "sd1-linux: power key held 5 s, powering off" > /dev/kmsg
+          sync; poweroff -f ) &
+      else
+        rm -f /run/pwrkey-down
+      fi
+    done
+  else
+    echo "sd1-linux: WARNING no power key input device" > /dev/kmsg
+  fi
+) &
+
+# Wi-Fi (if wpa_supplicant and firmware are present)
+if [ -x /usr/sbin/wpa_supplicant ] && [ -d /lib/firmware/ath10k ]; then
+  for i in $(seq 1 30); do
+    [ -e /sys/class/net/wlan0 ] && break
+    sleep 1
+  done
+  if [ -e /sys/class/net/wlan0 ] && [ -f /etc/wpa_supplicant.conf ]; then
+    ip link set wlan0 up
+    wpa_supplicant -B -i wlan0 -c /etc/wpa_supplicant.conf
+    udhcpc -i wlan0 -b -q 2>/dev/null
+    echo "sd1-linux: wlan0 up" > /dev/kmsg
+  fi
+fi
+
+echo "sd1-linux: init done, shell on ttyGS0" > /dev/kmsg
+
+# Interactive shell on USB serial (fallback if SSH fails)
+export HOME=/root PS1="sd1:\w# "
+while true; do
+  setsid /bin/sh -l < /dev/ttyGS0 > /dev/ttyGS0 2>&1
+  sleep 1
+done
