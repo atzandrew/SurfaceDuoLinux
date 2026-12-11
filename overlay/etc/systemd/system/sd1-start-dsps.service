@@ -1,0 +1,11 @@
+[Unit]
+Description=Start the Surface Duo audio, compute and sensor DSPs
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/sd1-start-dsps
+
+[Install]
+WantedBy=multi-user.target

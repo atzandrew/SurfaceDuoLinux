@@ -86,6 +86,18 @@ if [ -n "$KEY" ] && [ -f "$KEY" ]; then
   echo "ssh key installed"
 fi
 
+# Small firmware that built-in drivers ask for before the root filesystem is
+# mounted (GPU, Bluetooth). Proprietary: taken from a local extraction, never git.
+SD1_FW=${SD1_FW:-$HOME/Build/sd1-firmware/lib/firmware}
+if [ -d "$SD1_FW/qcom" ]; then
+  mkdir -p lib/firmware/qcom lib/firmware/qca
+  cp "$SD1_FW"/qcom/a6* lib/firmware/qcom/
+  cp "$SD1_FW"/qca/* lib/firmware/qca/ 2>/dev/null || true
+  echo "early firmware: $(ls lib/firmware/qcom lib/firmware/qca | grep -c .) files from $SD1_FW"
+else
+  echo "no early firmware ($SD1_FW missing): GPU and Bluetooth will stay off"
+fi
+
 # Check essentials
 echo "=== checking ==="
 for f in usr/sbin/dropbear bin/busybox; do

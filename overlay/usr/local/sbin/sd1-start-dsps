@@ -1,0 +1,11 @@
+#!/bin/sh
+# The remoteproc drivers are built in and ask for firmware before the root
+# filesystem is mounted, so they give up. Start them once the drive is up.
+# The modem is left alone: it needs rmtfs, which writes to the modem partitions.
+for r in /sys/class/remoteproc/remoteproc*; do
+  n=$(cat $r/name)
+  case $n in adsp|cdsp|slpi) ;; *) continue ;; esac
+  [ "$(cat $r/state)" = offline ] || continue
+  echo start > $r/state && echo "started $n" || echo "failed to start $n"
+  sleep 2
+done
