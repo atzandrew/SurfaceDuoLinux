@@ -15,3 +15,4 @@ GPL-2.0, like the kernel itself (the MIT licence of this repo does not apply).
 | 7 | qcom_smbx: linuxduobench v6.19 driver (SMB5/pm8150b) | TEMPORARY: replaces the 7.3 driver, drops upstream fixes; proper merge of 0025-0034 owed |
 | 8 | DSI: hold the PHY PLL up while re-applying the parents | ours: without it the left panel has no clock on 7.3 |
 | 9 | Surface Duo touchscreen driver | ours: multitouch on both screens, replaces linuxduobench's spi-hid-duo + iptsd |
+| 10 | Surface Duo touchscreen: steady the reported position | ours: less jitter, taps no longer turn into drags |

@@ -30,6 +30,8 @@
 - A fingertip covers up to about 26 connected cells, a palm 77 or more
 - Panel mapping: KWin's `kcminputrc` (it ignores the udev `WL_OUTPUT` hint)
 - Pen: not supported
+- A touch stays where it landed until the finger has moved 24 px (1.5 mm), so
+  a tap is not taken for a drag (patch 0010, `DUO_SLOP`)
 - Test: `tools/touch-test.qml`, one instance per screen
 
 ## Boot
