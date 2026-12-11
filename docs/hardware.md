@@ -50,6 +50,43 @@
   work; none is set up
 - Test: `tools/touch-test.qml`, one instance per screen
 
+## I2C devices
+
+Checked 2026-12-11 against Android's overlay for this board (DV_A, dtbo 0), its
+boot log and the bus itself.
+
+| Bus | Address | Device | State |
+|---|---|---|---|
+| i2c1 (884000) | 0x4a | DA7280 haptics | driver bound, not felt in this check |
+| | 0x55 | BQ27742 gauge | works |
+| | 0x44 | SMB1381 second charger | `smb1381` (patch 0016): idle + monitoring only |
+| i2c4 (890000) | 0x43 | FSA4480 USB-C audio/SBU switch | driver bound, not tested with a display |
+| i2c17 (c80000) | 0x55 | BQ27742 gauge | works |
+| CCI0 master 1 | 0x1a | Sony IMX351 camera | `imx351` (patch 0015) + camss (0014) |
+| | 0x0c | DW9800L autofocus lens | `dw9719` |
+| | 0x50 | M24C64 camera calibration EEPROM | `at24`, read-only |
+
+Not fitted: SMB1355, SMB1390 (i2c4), MAX34417 (i2c1 and i2c19). They do not
+answer and Android disables them. i2c19 (c88000) has nothing on it and every
+transfer times out, so it is off.
+
+- SMB1381: registers are 16 bit; those from 0xa0 up in a block need 0xa5
+  written to 0xd0 of that block before each write. Android only uses it above
+  500 mA input current and splits input and charge current by a table. We keep
+  it suspended, as Android does otherwise.
+- SMB1381 ADC: both thermistors and the USB input voltage are right. Die
+  temperature and battery voltage are not with the published formulas (-32 degC,
+  5 % too high). Channels 6 to 8 are at 0x3670, Android's bulk read misses them.
+
+## Camera
+
+- One IMX351 module for "front" and "rear". Needs `/lib/firmware/sony/imx351.bin`,
+  made with `tools/imx351-firmware.py` from the stock vendor image (never in git)
+- 3712x2784, 4032x2784, 4032x2268, 2784x2784, 1920x1080, RAW10 BGGR, each
+  measured at 30.00 fps; 1920x1080 also at 120.01 fps (vertical_blanking=1012)
+- Pixel rate 839.68 MHz (727.04 MHz for 1920x1080), from the PLL registers
+- MCLK1 needs the TITAN_TOP power domain on, see patch 0017
+
 ## Boot
 
 - ABL (Android Boot Loader)

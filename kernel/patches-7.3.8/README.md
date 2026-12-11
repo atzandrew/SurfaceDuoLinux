@@ -19,3 +19,7 @@ GPL-2.0, like the kernel itself (the MIT licence of this repo does not apply).
 | 11 | drm/msm: align GPU buffers of 64 KiB and more to 64 KiB | linuxduobench 0090, as is |
 | 12 | drm/msm: align small GPU buffers too | ours: with 11 alone, GPU faults and KWin resets still happened |
 | 13 | Surface Duo touchscreen: keep taps at the edge off the last pixel | ours: Plasma panel icons, above all the corner one, missed most taps |
+| 14 | camss: SM8150 | linuxduobench (v6.19 tree), ported, context only |
+| 15 | Sony IMX351 camera sensor driver | ours: register tables come from `tools/imx351-firmware.py`, timing is worked out from them |
+| 16 | SMB1381 second charger driver | ours: idle state + monitoring, does not charge |
+| 17 | Duo DT: the remaining I2C devices | ours: SMB1381, camera EEPROM, sensor power domain; chips that are not fitted removed |
