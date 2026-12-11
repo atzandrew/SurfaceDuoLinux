@@ -33,6 +33,7 @@ Carry set after verification: estimated **~40-45 patches**.
 ## Definitely must carry (device-specific, never submitted upstream)
 
 ### Touch (11 patches)
+Not carried since 2026-12-11: replaced by our own driver, `patches-7.3.8/0009`.
 - 0002-0011: HID-over-SPI generic transport (still under upstream review, v4+ Jun 2026)
 - 0045: spi-hid-duo — Duo-specific digitizer transport (~2900 lines)
 

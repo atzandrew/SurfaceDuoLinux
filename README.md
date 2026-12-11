@@ -10,7 +10,7 @@ Mainline 7.3 stable kernel, Arch ARM rootfs.
 Early bring-up. Currently working (2026-12-10): Linux 7.3.8 with the patches in
 `kernel/patches-7.3.8/` (config `kernel/duo1-738.config`), RAM-booted with
 `fastboot boot` and an Alpine initramfs: both panels, USB networking + SSH,
-charging, power key (hold 5 s to power off). linuxduobench's v6.19 kernel
+multitouch on both screens, charging, power key (hold 5 s to power off). linuxduobench's v6.19 kernel
 (`kernel/duo1-619.config`) is the fallback. The 7.3 stable target may change. Working from the upstream SM8150 device tree
 (`sm8150-microsoft-surface-duo.dts`) and linuxduobench's 6.19 patch
 series as a reference for driver enablement, adapted to 7.3 stable.
@@ -31,7 +31,7 @@ docs/           hardware notes, driver research
 |---|---|
 | SoC | Qualcomm SM8150 (Snapdragon 855) |
 | Panels | 2x Samsung AMOLED 1350x1800, DSI-1 + DSI-2 |
-| Touch | HID-over-SPI (045E:0C01/0C02), iptsd |
+| Touch | Own multitouch driver, `surface-duo-touch` (SPI, 045E:0C01) |
 | GPU | Adreno 640 (freedreno / Turnip) |
 | Wi-Fi / BT | WCN3990 (ath10k / hci_qca) |
 | Storage | UFS |

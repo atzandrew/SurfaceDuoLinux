@@ -12,4 +12,4 @@ needed for the hardware, then the overlay applied on top.
 
 Base: `base linux-firmware networkmanager openssh`
 Desktop: TBD (Plasma Mobile, Phosh, or bare Wayland compositor)
-Hardware: `mesa` (freedreno/Turnip), `iptsd` (touch)
+Hardware: `mesa` (freedreno/Turnip)

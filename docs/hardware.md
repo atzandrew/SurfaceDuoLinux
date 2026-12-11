@@ -17,9 +17,20 @@
 
 ## Touch
 
-- HID-over-SPI via spi_hid_duo
-- VID:PID 045E:0C01 and 045E:0C02
-- Needs iptsd userspace daemon (linux-surface project)
+- One controller (045E:0C01) on SPI scans both screens: SPI7, IRQ gpio3,
+  enable gpio1, reset gpio0, vdd L9A
+- Our own driver, `surface-duo-touch` (patch 0009): finds the fingers in the
+  kernel and registers one multitouch device per screen. No userspace daemon
+- Heatmap mode (feature reports 5 and 65 set to 1): input report 13 = right
+  screen, 63 = left, about 100 a second while touched, then about 10 empty
+  frames. Silent when idle
+- A frame is 21 x 27 bytes, 180 = untouched, about 80 under a finger. The
+  outermost rows and columns only repeat their neighbours, so 19 x 25 cells are
+  measured. Rows run right to left, columns top to bottom
+- A fingertip covers up to about 26 connected cells, a palm 77 or more
+- Panel mapping: KWin's `kcminputrc` (it ignores the udev `WL_OUTPUT` hint)
+- Pen: not supported
+- Test: `tools/touch-test.qml`, one instance per screen
 
 ## Boot
 

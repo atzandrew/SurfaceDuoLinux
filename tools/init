@@ -42,7 +42,7 @@ echo "sd1-linux init" > /dev/kmsg
 hostname sd1
 
 # Load panel and touch modules if built as modules
-for m in panel-microsoft-surface-duo spi-hid-duo; do
+for m in panel-microsoft-surface-duo surface_duo_touch; do
   [ -f /lib/modules/$m.ko ] && insmod /lib/modules/$m.ko 2>/dev/null
 done
 
