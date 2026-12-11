@@ -1,0 +1,3 @@
+# The kernel's own single-touch devices for the Duo digitizers carry raw,
+# unmapped events; touch comes from iptsd's virtual touchscreens instead.
+SUBSYSTEM=="input", ATTRS{name}=="spi 045E:0C0[12]*", ENV{LIBINPUT_IGNORE_DEVICE}="1"
