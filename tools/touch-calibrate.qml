@@ -2,16 +2,21 @@
 // Touch calibration targets for one screen. Shows nine crosshairs in turn and
 // prints where each tap landed, as fractions of the screen:
 //   CAL <target x> <target y> <touch x> <touch y>
-// usage (in the Plasma session): qml6 touch-calibrate.qml -- <output name, e.g. DSI-1>
+// usage (in the Plasma session): qml6 touch-calibrate.qml -- [edge] <output name, e.g. DSI-1>
+// "edge" puts the targets 3% from the top and bottom edges instead of the 3x3 grid.
 import QtQuick
 import QtQuick.Window
 
 Window {
     id: win
-    property string outputName: Qt.application.arguments[Qt.application.arguments.length - 1]
-    property var targets: [[0.1, 0.1], [0.5, 0.1], [0.9, 0.1],
-                           [0.1, 0.5], [0.5, 0.5], [0.9, 0.5],
-                           [0.1, 0.9], [0.5, 0.9], [0.9, 0.9]]
+    property var args: Qt.application.arguments
+    property string outputName: args[args.length - 1]
+    property bool edge: args.indexOf("edge") >= 0
+    property var targets: edge ? [[0.1, 0.97], [0.5, 0.97], [0.9, 0.97],
+                                  [0.1, 0.03], [0.5, 0.03], [0.9, 0.03]]
+                               : [[0.1, 0.1], [0.5, 0.1], [0.9, 0.1],
+                                  [0.1, 0.5], [0.5, 0.5], [0.9, 0.5],
+                                  [0.1, 0.9], [0.5, 0.9], [0.9, 0.9]]
     property int idx: 0
     color: "black"
     visibility: Window.FullScreen
