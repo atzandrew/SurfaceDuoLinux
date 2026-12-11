@@ -18,3 +18,4 @@ GPL-2.0, like the kernel itself (the MIT licence of this repo does not apply).
 | 10 | Surface Duo touchscreen: steady the reported position | ours: less jitter, taps no longer turn into drags |
 | 11 | drm/msm: align GPU buffers of 64 KiB and more to 64 KiB | linuxduobench 0090, as is |
 | 12 | drm/msm: align small GPU buffers too | ours: with 11 alone, GPU faults and KWin resets still happened |
+| 13 | Surface Duo touchscreen: keep taps at the edge off the last pixel | ours: Plasma panel icons, above all the corner one, missed most taps |

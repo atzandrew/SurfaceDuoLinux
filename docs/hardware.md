@@ -44,6 +44,10 @@
 - Pen: not supported
 - A touch stays where it landed until the finger has moved 24 px (1.5 mm), so
   a tap is not taken for a drag (patch 0010, `DUO_SLOP`)
+- A touch that lands on the outermost cells is reported 40 px in until it moves
+  (patch 0013, `DUO_RIM`): the floating Plasma panel ignores touches on its
+  margin. A swipe that must start on the last pixel (KWin touch edges) would not
+  work; none is set up
 - Test: `tools/touch-test.qml`, one instance per screen
 
 ## Boot
