@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Surface Duo touch mapping
+Comment=Tie each digitizer to its own panel
+Exec=/usr/local/bin/sd1-touch-map
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

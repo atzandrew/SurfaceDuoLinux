@@ -1,0 +1,22 @@
+#!/bin/sh
+# Tie each Duo digitizer to its own panel in KWin. KWin's saved mapping
+# (kcminputrc) is not applied when iptsd's touchscreens appear before the
+# outputs do, which is the normal order at boot, so set it once Plasma is up.
+#   045E:0C01 = right panel (DSI-2), 045E:0C02 = left panel (DSI-1)
+map() {
+	for d in $(busctl --user tree org.kde.KWin 2>/dev/null | grep -oE "/org/kde/KWin/InputDevice/event[0-9]+"); do
+		n=$(busctl --user get-property org.kde.KWin "$d" org.kde.KWin.InputDevice name 2>/dev/null)
+		case "$n" in
+		*"Touchscreen 045E:0C01"*) o=DSI-2 ;;
+		*"Touchscreen 045E:0C02"*) o=DSI-1 ;;
+		*) continue ;;
+		esac
+		busctl --user set-property org.kde.KWin "$d" org.kde.KWin.InputDevice outputName s "$o" && echo "$n -> $o"
+	done
+}
+for i in $(seq 1 30); do
+	[ "$(map | wc -l)" -ge 2 ] && exit 0
+	sleep 1
+done
+echo "sd1-touch-map: touchscreens not found" >&2
+exit 1
