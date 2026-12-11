@@ -7,9 +7,9 @@ Mainline 7.3 stable kernel, Arch ARM rootfs.
 
 ## Status
 
-Early bring-up. Currently working (2026-12-10): Linux 7.3.8 with the patches in
-`kernel/patches-7.3.8/` (config `kernel/duo1-738.config`), RAM-booted with
-`fastboot boot` and an Alpine initramfs: both panels, USB networking + SSH,
+Early bring-up. Currently working (2026-12-11): Linux 7.3.8 with the patches in
+`kernel/patches-7.3.8/` (config `kernel/duo1-738.config`), starting by itself
+from `boot_a` (`docs/partitions.md`): both panels, USB networking + SSH,
 multitouch on both screens, charging, power key (hold 5 s to power off). linuxduobench's v6.19 kernel
 (`kernel/duo1-619.config`) is the fallback. The 7.3 stable target may change. Working from the upstream SM8150 device tree
 (`sm8150-microsoft-surface-duo.dts`) and linuxduobench's 6.19 patch
@@ -35,7 +35,7 @@ docs/           hardware notes, driver research
 | GPU | Adreno 640 (freedreno / Turnip) |
 | Wi-Fi / BT | WCN3990 (ath10k / hci_qca) |
 | Storage | UFS |
-| Boot | ABL, `fastboot boot` for RAM boot |
+| Boot | ABL, Linux in slot A; `fastboot boot` for testing |
 | Modem | SDX55-class via QRTR |
 
 ## Building
@@ -47,9 +47,10 @@ Rootfs via pacstrap on Hydra (native aarch64, Asahi).
 
 - `ref-linuxduobench/` (gitignored) — sam1am/linuxduobench clone
 - Upstream DT: `arch/arm64/boot/dts/qcom/sm8150-microsoft-surface-duo.dts`
-- WOA-Project SurfaceDuoPkg — UEFI for persistent boot
+- WOA-Project SurfaceDuoPkg — UEFI (not used here)
 
 ## License
 
 GPL-2.0-only for kernel patches. The rest of the project-authored work
-is MIT unless a file says otherwise.
+is MIT unless a file says otherwise. `tools/qbootctl/surface-duo.patch` is
+GPL-3.0, like qbootctl.

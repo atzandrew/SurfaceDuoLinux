@@ -3,6 +3,10 @@
 Surveyed 2026-12-10 from stock Android 12 (2022.902.48), bootloader
 unlocked, slot B active.
 
+Since then (2026-12-10/11): userdata was shrunk to 16 GiB, Arch lives on
+`linux` (sda7), and slot A is active with Linux in `boot_a`. See
+"Persistent boot" below.
+
 ## UFS LUNs and partition map
 
 The Duo 1 uses UFS with multiple LUNs (sda-sdg), each with their own
@@ -47,6 +51,8 @@ Inside `super` via device-mapper:
 2. `fastboot boot <img>` works **ONLY after `fastboot --set-active=a`**
    in the same session. Slot B rejects it. The slot change doesn't
    persist across reboots.
+   Choosing Recovery Mode in the menu restarts the phone, so it loses the
+   selection too.
 
 3. **NEVER `fastboot flashing lock`** on a modified device. No public
    EDL firehose exists — a locked modified Duo is bricked permanently.
@@ -93,33 +99,49 @@ Inside `super` via device-mapper:
 2. No writes at all. Phone unchanged on power off.
 3. Limited by ramdisk size (~40 MB) and no persistent storage.
 
-**Recommended path:** Start with **Option C** (RAM boot) for kernel
-bring-up and driver testing. Move to **Option A** (dedicated partition)
-once we have a working kernel and want persistent storage. This matches
-the Cosmo approach — test first, install when confident.
+We used Option C for bring-up, then Option A.
 
-### The boot_a/b problem
+## Persistent boot (working since 2026-12-11)
 
-The key difference from MTK devices: we can't flash boot partitions
-from fastboot. Options for persistent boot:
+Pressing power starts Arch from the phone, with no cable.
 
-1. **WOA-Project UEFI** — replaces ABL, provides a real EFI boot
-   manager. This is what OpenDuo1 uses. Requires flashing from a
-   running Linux or rooted Android.
+| | Slot A (active) | Slot B |
+|---|---|---|
+| boot | our Linux image | stock Android 12 |
+| vbmeta | flags 3, verification off | flags 0, verification on |
+| Everything else in sde, plus xbl | same contents as B | same contents as A |
 
-2. **Write boot_a from Linux** — once we have a RAM-booted Linux,
-   we can write boot_a from there (dd to /dev/block/sde9). This is
-   how linuxduobench's bricked phone happened — be very careful.
+How it was done:
 
-3. **Stay on RAM boot** — no persistent boot at all. Plug into Dragon,
-   fastboot boot every time. Inconvenient but risk-free.
+1. RAM-booted TWRP (`fastboot --set-active=a`, then `fastboot boot`).
+2. Wrote the Linux image to `boot_a` with `dd` and read it back. The stock AVB
+   footer stays at the end of the partition.
+3. Started it from storage without changing the saved slot:
+   `fastboot --set-active=a`, then `fastboot continue`.
+4. Made slot A active from Arch with the patched tool in `tools/qbootctl/`,
+   after rehearsing on copies of the partition tables.
+5. Zeroed the first 32 bytes of `misc`, which held `bootonce-bootloader`. ABL
+   doesn't clear it, so it sends every start to fastboot. It came back after
+   `adb reboot bootloader` from TWRP.
 
-### EDL recovery
+### New kernels
 
-A Hydra v2 cable can force the phone into EDL (9008) mode regardless
-of software state. While no *public* firehose loader exists (PK_HASH
-mismatch), the cable itself provides a hardware recovery path that
-other Duo 1 Linux projects did not have.
+Test over USB first with `tools/test-boot.sh`, then write the image to `boot_a`
+and read it back.
 
-For now: **RAM boot only**. We can revisit persistent boot after we
-have a working system.
+### Recovery
+
+- Volume down + power opens fastboot. From there, RAM-boot TWRP.
+- `boot_a` no longer contains Android recovery or fastbootd. Recovery Mode
+  bounced back to fastboot from slot B; the cause is unknown.
+- Undo the switch by writing back the saved head and tail of sde and sdg, not
+  with `qbootctl -s b`.
+- Before the switch, the UFS boot LUN already pointed at A while the sde flags
+  said B. It was the same in the 2026-12-10 backup; we don't know why.
+
+### Risk
+
+linuxduobench's Duo was bricked after boot partition and slot changes. Its
+fastboot still opened but refused every image, RAM boots included, and the
+cause isn't known. So fastboot opening is no guarantee of a way back. No public
+EDL firehose loader exists for this phone.
