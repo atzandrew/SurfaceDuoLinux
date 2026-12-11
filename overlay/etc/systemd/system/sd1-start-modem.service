@@ -1,0 +1,12 @@
+[Unit]
+Description=Start the Surface Duo modem (Wi-Fi firmware)
+Requires=rmtfs.service tqftpserv.service
+After=rmtfs.service tqftpserv.service sd1-start-dsps.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/sd1-start-modem
+
+[Install]
+WantedBy=multi-user.target

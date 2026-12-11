@@ -1,0 +1,9 @@
+#!/bin/sh
+# Start the modem (which runs the Wi-Fi firmware) once, after rmtfs and tqftpserv.
+# Crash recovery is off: a WLAN firmware crash loop, and stopping a modem in
+# trouble, have locked up the Duo. If it crashes, Wi-Fi stays off until reboot.
+R=$(grep -lx modem /sys/class/remoteproc/remoteproc*/name | xargs dirname)
+[ -n "$R" ] || { echo "no modem remoteproc"; exit 1; }
+echo disabled > $R/recovery
+[ "$(cat $R/state)" = offline ] || { echo "modem already $(cat $R/state)"; exit 0; }
+echo start > $R/state && echo "modem started"
