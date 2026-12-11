@@ -114,7 +114,10 @@ dispcc-sm8250 parent PLL enable. Common pattern, likely merged.
 Checked key symbols and drivers in the actual 7.3.8 tree:
 
 ### Confirmed upstream in 7.3.8
-- **qcom_smbx** charger driver: YES (drivers/power/supply/qcom_smbx.c)
+- **qcom_smbx** charger driver: base driver only (pmi8998/pm660). **Correction
+  2026-12-10:** SMB5 / pm8150b (the Duo's charger) is NOT upstream; it comes from
+  0025-0034, and upstream changed the driver differently since v6.19. See
+  "Port results" below.
 - **pwrseq qcom-wcn**: YES (drivers/power/sequencing/pwrseq-qcom-wcn.c)
 - **ath10k pwrseq**: YES (snoc.c references it)
 - **ath10k 8BIT_HOST_CAP_QUIRK**: YES (ATH10K_SNOC_FLAG_8BIT_HOST_CAP_QUIRK)
@@ -153,7 +156,27 @@ essential.
   fixes for bogus JEITA etc. still needed)
 - DSI/display fixes: 1-3 (uncertain patches need individual checking)
 
-## Next step
-- Build the kernel (in progress, v7.3.8 + defconfig + duo1.config)
-- First RAM boot test: USB shell only (no display patches)
-- Then start porting must-carry patches to 7.3
+## Port results (2026-12-10)
+
+Patches in `kernel/patches-7.3.8/`, config `kernel/duo1-738.config`. Boots with
+both panels, USB networking/SSH, charging and the power key.
+
+- **Already upstream, not needed:** 0035 (DSC slices per packet), 0088 (dispcc
+  pixel clock parent enable), uart13 in sm8150.dtsi.
+- **Applied as is:** 0044 panel, 0059 DSI PLL parents at power-on.
+- **Ported:** 0036 (header context only), Duo DT files (final v6.19 state).
+- **Charger:** whole v6.19 `qcom_smbx.c` carried for now; a real merge of
+  0025-0034 onto the 7.3 driver is still owed.
+- **New problems on 7.3, fixed by our patches:**
+  - RPMh regulator read-back (new in 7.x) times out on SM8150 and stalls the RSC:
+    boot hangs at the Microsoft logo. Read-back is now off by default
+    (`qcom_rpmh_regulator.readback=1` turns it on).
+  - The first display power-on now happens during panel probe, before DSI0's
+    PHY PLL runs, so 0059's re-parent fails and the left panel gets no clock
+    (dark, or flashing via FIFO errors). The DSI host now holds the PHY PLL up
+    while re-applying the parents.
+
+## Still to port
+- Touch: HID-over-SPI + spi-hid-duo (~11)
+- Audio routing (4-6), Venus IRIS1, camss SM8150
+- Proper charger merge (above)

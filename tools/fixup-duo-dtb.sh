@@ -75,9 +75,10 @@ for prop, vals in [
     subprocess.check_call(args)
     print(f"added {prop} = <{' '.join(hex(v) for v in vals)}>")
 
-# Zero out /memory reg — ABL fills in RAM base+size; nonzero base = boot rejected
-subprocess.check_call(['fdtput', '-t', 'x', sys.argv[1], '/memory', 'reg', '0', '0', '0', '0'])
-print("zeroed /memory reg (ABL fills it in)")
+# /memory reg: base 0x80000000, size 0 (ABL fills in the size). This is what every DTB
+# that has booted (6.19 v9-v13, 7.3.8 v2-v5) carries; an all-zero reg was never tested.
+subprocess.check_call(['fdtput', '-t', 'x', sys.argv[1], '/memory', 'reg', '0', '80000000', '0', '0'])
+print("set /memory reg to <0 0x80000000 0 0> (ABL fills in the size)")
 
 import shutil
 shutil.copy2(sys.argv[1], out)

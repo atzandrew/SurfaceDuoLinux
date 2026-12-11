@@ -39,6 +39,7 @@ echo "=== downloading packages ==="
 # Minimal set for RAM boot testing
 # The resolver below does not follow deps: list dropbear's libs explicitly.
 PKGS="dropbear dropbear-scp dropbear-dbclient utmps-libs skalibs-libs
+      sgdisk e2fsprogs e2fsprogs-libs libgcc libstdc++ popt libuuid libblkid libcom_err libeconf
       util-linux-misc pciutils usbutils i2c-tools evtest strace less nano htop
       iw wpa_supplicant wireless-regdb"
 

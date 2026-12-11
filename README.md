@@ -7,10 +7,11 @@ Mainline 7.3 stable kernel, Arch ARM rootfs.
 
 ## Status
 
-Early bring-up. Currently working (2026-12-10): linuxduobench's v6.19 kernel
-(config in `kernel/duo1-619.config`) RAM-booted with `fastboot boot` and an
-Alpine initramfs: both panels, USB networking + SSH, charging, power key
-(hold 5 s to power off). The 7.3 stable target may change. Working from the upstream SM8150 device tree
+Early bring-up. Currently working (2026-12-10): Linux 7.3.8 with the patches in
+`kernel/patches-7.3.8/` (config `kernel/duo1-738.config`), RAM-booted with
+`fastboot boot` and an Alpine initramfs: both panels, USB networking + SSH,
+charging, power key (hold 5 s to power off). linuxduobench's v6.19 kernel
+(`kernel/duo1-619.config`) is the fallback. The 7.3 stable target may change. Working from the upstream SM8150 device tree
 (`sm8150-microsoft-surface-duo.dts`) and linuxduobench's 6.19 patch
 series as a reference for driver enablement, adapted to 7.3 stable.
 

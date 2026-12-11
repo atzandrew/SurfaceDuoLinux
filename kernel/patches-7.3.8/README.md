@@ -1,0 +1,16 @@
+# Surface Duo 1 patches on Linux v7.3.8
+
+Apply with `git am` on top of the `v7.3.8` tag of the stable tree. Build with
+`kernel/duo1-738.config`. These patches are kernel code and are licensed
+GPL-2.0, like the kernel itself (the MIT licence of this repo does not apply).
+
+| # | Patch | Origin |
+|---|---|---|
+| 1 | Surface Duo panel driver | linuxduobench 0044, as is |
+| 2 | DSI: re-apply source PLL parents at power-on | linuxduobench 0059, as is |
+| 3 | DSI: let a panel turn off command-mode MDP burst | linuxduobench 0036, ported (0035 is upstream) |
+| 4 | Duo board DT files | linuxduobench v6.19 series final state (uart13 is upstream) |
+| 5 | Gemini penguin boot logo | ours |
+| 6 | rpmh-regulator: no RPMh read-back by default | ours: 7.3 read-back hangs SM8150 at boot |
+| 7 | qcom_smbx: linuxduobench v6.19 driver (SMB5/pm8150b) | TEMPORARY: replaces the 7.3 driver, drops upstream fixes; proper merge of 0025-0034 owed |
+| 8 | DSI: hold the PHY PLL up while re-applying the parents | ours: without it the left panel has no clock on 7.3 |
