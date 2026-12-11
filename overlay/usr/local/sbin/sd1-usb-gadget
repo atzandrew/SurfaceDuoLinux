@@ -1,0 +1,20 @@
+#!/bin/sh
+# USB NCM gadget so Dragon can reach the Duo at 10.66.0.1 (same as the RAM initramfs).
+set -e
+G=/sys/kernel/config/usb_gadget/sd1
+[ -d $G ] && exit 0
+mkdir -p $G
+cd $G
+echo 0x1d6b > idVendor
+echo 0x0105 > idProduct
+mkdir -p strings/0x409 configs/c.1/strings/0x409 functions/ncm.usb0
+echo "Surface Duo 1 Linux" > strings/0x409/product
+echo "sd1-linux" > strings/0x409/serialnumber
+echo "ncm" > configs/c.1/strings/0x409/configuration
+ln -s functions/ncm.usb0 configs/c.1/
+for i in $(seq 1 30); do
+  UDC=$(ls /sys/class/udc 2>/dev/null | head -1)
+  [ -n "$UDC" ] && break
+  sleep 1
+done
+echo "$UDC" > UDC

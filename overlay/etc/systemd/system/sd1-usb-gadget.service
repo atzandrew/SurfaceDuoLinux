@@ -1,0 +1,12 @@
+[Unit]
+Description=Surface Duo USB network gadget
+After=sys-kernel-config.mount
+Before=systemd-networkd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/sd1-usb-gadget
+
+[Install]
+WantedBy=multi-user.target

@@ -6,6 +6,32 @@ export PATH=/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin:/bin:/sbin
 mount -t proc proc /proc
 mount -t sysfs sys /sys
 mount -t devtmpfs dev /dev
+
+# sd1root=<partname> on the cmdline: switch to that partition's /sbin/init.
+# Any failure falls through to the RAM system below.
+ROOTPART=$(sed -n 's/.*sd1root=\([^ ]*\).*/\1/p' /proc/cmdline)
+if [ -n "$ROOTPART" ]; then
+  echo "sd1-linux: looking for root partition $ROOTPART" > /dev/kmsg
+  DEV=
+  for i in $(seq 1 30); do
+    for u in /sys/class/block/*/uevent; do
+      grep -qx "PARTNAME=$ROOTPART" "$u" 2>/dev/null || continue
+      DEV=/dev/$(sed -n 's/^DEVNAME=//p' "$u")
+      break 2
+    done
+    sleep 0.5
+  done
+  mkdir -p /newroot
+  if [ -n "$DEV" ] && mount -t ext4 -o rw "$DEV" /newroot && { [ -x /newroot/sbin/init ] || [ -L /newroot/sbin/init ]; }; then
+    echo "sd1-linux: switching to $DEV" > /dev/kmsg
+    umount /sys /proc
+    mount --move /dev /newroot/dev
+    exec switch_root /newroot /sbin/init
+  fi
+  echo "sd1-linux: root $ROOTPART not usable (dev=$DEV), staying in RAM" > /dev/kmsg
+  umount /newroot 2>/dev/null
+fi
+
 mkdir -p /dev/pts /sys/kernel/config /sys/kernel/debug /tmp /run /var/log /var/run
 mount -t devpts devpts /dev/pts
 mount -t configfs none /sys/kernel/config
