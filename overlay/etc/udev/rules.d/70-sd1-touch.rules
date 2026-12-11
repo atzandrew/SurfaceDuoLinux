@@ -1,3 +1,10 @@
 # The kernel's own single-touch devices for the Duo digitizers carry raw,
 # unmapped events; touch comes from iptsd's virtual touchscreens instead.
 SUBSYSTEM=="input", ATTRS{name}=="spi 045E:0C0[12]*", ENV{LIBINPUT_IGNORE_DEVICE}="1"
+
+# iptsd reports the digitizer reflected across the bottom-left/top-right
+# diagonal relative to the portrait panel: x' = 1 - y, y' = 1 - x.
+SUBSYSTEM=="input", ATTRS{name}=="IPTSD Virtual Touchscreen 045E:0C01", ENV{LIBINPUT_CALIBRATION_MATRIX}="0 -1 1 -1 0 1"
+# Left screen: the same flip plus a fit to nine taps on tools/touch-calibrate.qml
+# targets (2026-12-11; worst error 6.6% -> 1.3% of the screen; mostly X stretch).
+SUBSYSTEM=="input", ATTRS{name}=="IPTSD Virtual Touchscreen 045E:0C02", ENV{LIBINPUT_CALIBRATION_MATRIX}="0.0041 -0.9268 0.9404 -0.9961 -0.0201 1.0079"

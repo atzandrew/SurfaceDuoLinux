@@ -1,0 +1,7 @@
+[Libinput][1118][3073][IPTSD Virtual Touchscreen 045E:0C01]
+OutputName=DSI-2
+OutputUuid=7b67eadf-7c23-4f58-b015-98cae0c86bb2
+
+[Libinput][1118][3074][IPTSD Virtual Touchscreen 045E:0C02]
+OutputName=DSI-1
+OutputUuid=317a7da8-386d-420e-8257-71b5e4d61090
