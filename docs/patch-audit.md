@@ -108,7 +108,7 @@ dispcc-sm8250 parent PLL enable. Common pattern, likely merged.
 - 0055: q6asm-dai close stopped stream
 - 0067: drm/msm fbdev shadow buffer flush
 - 0089: da7280 FF_RUMBLE haptics
-- 0090: drm/msm align GPU iovas to 64 KiB
+- 0090: drm/msm align GPU iovas to 64 KiB (carried since 2026-12-11 as 0011, extended to small buffers by 0012)
 
 ## Verification against v7.3.8 (2026-12-10)
 

@@ -15,6 +15,18 @@
 - Panel driver: panel-microsoft-surface-duo (in linuxduobench series)
 - Backlights: ae94000 and ae96000, max 1023
 
+## GPU
+
+- OpenGL is Mesa freedreno (`FD640`) on mainline `msm`, not software rendering.
+- The GPU reads UBWC flag data from the start of the 64 KiB block a buffer is
+  in. Buffers placed mid-block gave `gpu fault ... READ TRANSLATION CCU` and
+  GPU resets in KWin and plasmashell. Patches 0011 and 0012 align them.
+- Measured 2026-12-11: 250+ faults and 6 resets in 35 minutes without the
+  patches, 5 and 1 in about 4 minutes with 0011 only, none in the first 10
+  minutes with both.
+- Both panels run at 60 fps together (300 hardware frames each in 5 s, light
+  full-screen animation). Nothing is sent while the picture is still.
+
 ## Touch
 
 - One controller (045E:0C01) on SPI scans both screens: SPI7, IRQ gpio3,

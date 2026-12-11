@@ -16,3 +16,5 @@ GPL-2.0, like the kernel itself (the MIT licence of this repo does not apply).
 | 8 | DSI: hold the PHY PLL up while re-applying the parents | ours: without it the left panel has no clock on 7.3 |
 | 9 | Surface Duo touchscreen driver | ours: multitouch on both screens, replaces linuxduobench's spi-hid-duo + iptsd |
 | 10 | Surface Duo touchscreen: steady the reported position | ours: less jitter, taps no longer turn into drags |
+| 11 | drm/msm: align GPU buffers of 64 KiB and more to 64 KiB | linuxduobench 0090, as is |
+| 12 | drm/msm: align small GPU buffers too | ours: with 11 alone, GPU faults and KWin resets still happened |
