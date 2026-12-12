@@ -5,7 +5,7 @@ out/
 *.tar.zst
 # kernel source trees and build output
 kernel/linux/
-kernel/linux-619/
+kernel/linux-*/
 kernel/out-*/
 out-*/
 # Microsoft firmware/recovery images and private notes
