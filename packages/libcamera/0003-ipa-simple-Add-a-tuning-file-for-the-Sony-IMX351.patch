@@ -1,0 +1,53 @@
+From 5dedabac06a181dbae2f437cdfa977ae322e3deb Mon Sep 17 00:00:00 2001
+From: atzero <atzandrew@gmail.com>
+Date: Fri, 11 Dec 2026 16:19:32 -0800
+Subject: [PATCH 3/3] ipa: simple: Add a tuning file for the Sony IMX351
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/ipa/simple/data/imx351.yaml | 20 ++++++++++++++++++++
+ src/ipa/simple/data/meson.build |  1 +
+ 2 files changed, 21 insertions(+)
+ create mode 100644 src/ipa/simple/data/imx351.yaml
+
+diff --git a/src/ipa/simple/data/imx351.yaml b/src/ipa/simple/data/imx351.yaml
+new file mode 100644
+index 0000000..7a1d737
+--- /dev/null
++++ b/src/ipa/simple/data/imx351.yaml
+@@ -0,0 +1,20 @@
++# SPDX-License-Identifier: CC0-1.0
++#
++# Surface Duo camera. The matrix was fitted to a photo of a home printed
++# 24 patch chart in room light, against the colours a generic CMYK print of it
++# would have. Average colour error (a*b*) 19 without and 8 with it.
++%YAML 1.1
++---
++version: 1
++algorithms:
++  - BlackLevel:
++  - Awb:
++  - Ccm:
++      ccms:
++        - ct: 5000
++          ccm: [ 2.04, -0.96, -0.08,
++                -0.24,  1.43, -0.19,
++                -0.02, -0.88,  1.90]
++  - Adjust:
++  - Agc:
++...
+diff --git a/src/ipa/simple/data/meson.build b/src/ipa/simple/data/meson.build
+index 92795ee..14f1f03 100644
+--- a/src/ipa/simple/data/meson.build
++++ b/src/ipa/simple/data/meson.build
+@@ -1,6 +1,7 @@
+ # SPDX-License-Identifier: CC0-1.0
+ 
+ conf_files = files([
++    'imx351.yaml',
+     'uncalibrated.yaml',
+ ])
+ 
+-- 
+2.56.1
+

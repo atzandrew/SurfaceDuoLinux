@@ -1,0 +1,57 @@
+From 897db12f3ecc7470f3ef85b05ccbd7784d01992f Mon Sep 17 00:00:00 2001
+From: atzero <atzandrew@gmail.com>
+Date: Fri, 11 Dec 2026 16:19:32 -0800
+Subject: [PATCH 2/3] libcamera: camera_lens: Keep the lens closed until it is
+ used
+
+Lens drivers power the lens while the device is open, and on the Surface
+Duo that keeps the whole camera module powered. WirePlumber holds a
+CameraManager all the time, so the module was never switched off, even
+though the simple pipeline handler doesn't use the lens.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/libcamera/camera_lens.cpp | 17 ++++++++++++++++-
+ 1 file changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/src/libcamera/camera_lens.cpp b/src/libcamera/camera_lens.cpp
+index ccc2a6a..1a5c0f0 100644
+--- a/src/libcamera/camera_lens.cpp
++++ b/src/libcamera/camera_lens.cpp
+@@ -73,6 +73,13 @@ int CameraLens::init()
+ 		return ret;
+ 
+ 	model_ = subdev_->model();
++
++	/*
++	 * Lens drivers keep the lens, and any supply it shares with the sensor,
++	 * powered while the device is open. Leave it closed until it is used.
++	 */
++	subdev_->close();
++
+ 	return 0;
+ }
+ 
+@@ -82,10 +89,18 @@ int CameraLens::init()
+  *
+  * This function sets the value of focal point of the lens as in \a position.
+  *
+- * \return 0 on success or -EINVAL otherwise
++ * The lens device is opened on first use and stays open from then on.
++ *
++ * \return 0 on success or a negative error code otherwise
+  */
+ int CameraLens::setFocusPosition(int32_t position)
+ {
++	if (!subdev_->isOpen()) {
++		int ret = subdev_->open();
++		if (ret < 0)
++			return ret;
++	}
++
+ 	ControlList lensCtrls(subdev_->controls());
+ 	lensCtrls.set(V4L2_CID_FOCUS_ABSOLUTE, static_cast<int32_t>(position));
+ 
+-- 
+2.56.1
+

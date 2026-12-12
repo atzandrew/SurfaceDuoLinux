@@ -87,6 +87,23 @@ transfer times out, so it is off.
 - Pixel rate 839.68 MHz (727.04 MHz for 1920x1080), from the PLL registers
 - MCLK1 needs the TITAN_TOP power domain on, see patch 0017
 
+### Apps
+
+libcamera's `simple` pipeline with the software ISP on the GPU (Adreno, EGL), from
+`packages/libcamera`. Plasma Camera uses it directly; other apps get one PipeWire
+source, "Built-in Front Camera" (needs `pipewire-libcamera`).
+
+- Measured on the sensor: gain = 1024 / (1024 - code) within 2 %, exposure linear
+  within 0.5 %, black 64 at 10 bits, exposure, gain and frame length act 2 frames
+  after the write
+- Colour matrix fitted to a home printed chart in room light, so good but not
+  exact. No lens shading correction or noise reduction
+- No autofocus. The lens rests at 512, sharp from a few metres. A chart held close
+  was sharpest at 570
+- The DW9800L ignores position writes while it moves. The mainline `dw9719` driver
+  steps it every 1 ms when it powers up or down, loses most steps and leaves the
+  lens anywhere. Fix that before adding autofocus
+
 ## Boot
 
 - ABL (Android Boot Loader)
