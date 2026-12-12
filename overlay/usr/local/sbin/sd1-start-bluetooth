@@ -1,0 +1,36 @@
+#!/bin/sh
+# Bring up Bluetooth. Two things are missing after a normal boot:
+# - The kernel tries the chip in the first seconds only, gets no answer and
+#   gives up ("Reading QCA version information failed"). Restarting the driver
+#   later works.
+# - The bootloader does not pass on the address, so the controller stays
+#   unconfigured. Android keeps it in persist: 01 01 06, then six bytes,
+#   lowest first. Persist is only read, and the address is never logged.
+DRV=/sys/bus/serial/drivers/hci_uart_qca
+DEV=serial0-0
+
+configured() { timeout 5 btmgmt info </dev/null 2>/dev/null | grep -q '^hci0:'; }
+answers() { configured || timeout 5 btmgmt config </dev/null 2>/dev/null | grep -q '^hci0:'; }
+wait_for() { n=$2; while [ $n -gt 0 ]; do $1 && return 0; sleep 1; n=$((n - 1)); done; return 1; }
+
+for try in 1 2 3; do
+  answers && break
+  echo "no answer from the chip, restarting the driver ($try)"
+  [ -e $DRV/$DEV ] && echo $DEV > $DRV/unbind
+  sleep 2
+  echo $DEV > $DRV/bind
+  wait_for answers 12 && break
+done
+answers || { echo "Bluetooth does not answer"; exit 1; }
+
+if ! configured; then
+  M=$(mktemp -d /run/sd1-persist.XXXXXX)
+  mount -t ext4 -o ro,noload /dev/disk/by-partlabel/persist "$M" || { rmdir "$M"; exit 1; }
+  A=$(od -An -tx1 -v "$M/bluetooth/.bt_nv.bin" | tr -d ' \n' |
+      sed -n 's/^010106\(..\)\(..\)\(..\)\(..\)\(..\)\(..\)$/\6:\5:\4:\3:\2:\1/p')
+  umount "$M"; rmdir "$M"
+  [ -n "$A" ] || { echo "no address in persist"; exit 1; }
+  timeout 10 btmgmt --index 0 public-addr "$A" </dev/null >/dev/null 2>&1
+  wait_for configured 20 || { echo "the address was not accepted"; exit 1; }
+fi
+echo "Bluetooth is ready"

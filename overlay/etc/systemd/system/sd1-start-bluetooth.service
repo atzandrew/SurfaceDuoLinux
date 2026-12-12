@@ -1,0 +1,12 @@
+[Unit]
+Description=Start Surface Duo Bluetooth and set its address
+After=sd1-start-modem.service
+Before=bluetooth.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/sd1-start-bluetooth
+
+[Install]
+WantedBy=multi-user.target
