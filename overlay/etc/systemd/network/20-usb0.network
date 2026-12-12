@@ -3,5 +3,9 @@ Name=usb0
 
 [Network]
 Address=10.66.0.1/24
-Gateway=10.66.0.2
 DNS=1.1.1.1
+
+# Only a fallback: Wi-Fi's default route (metric 600) wins when it is up
+[Route]
+Gateway=10.66.0.2
+Metric=2000
