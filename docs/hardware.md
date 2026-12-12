@@ -97,7 +97,8 @@ source, "Built-in Front Camera" (needs `pipewire-libcamera`).
   within 0.5 %, black 64 at 10 bits, exposure, gain and frame length act 2 frames
   after the write
 - Colour matrix fitted to a home printed chart in room light, so good but not
-  exact. No lens shading correction or noise reduction
+  exact: average a*b* error 20 without, 8 with it, 8.6 on a second photo in other
+  light. No lens shading correction or noise reduction
 - No autofocus. The lens rests at 512, sharp from a few metres. A chart held close
   was sharpest at 570
 - The DW9800L ignores position writes while it moves. The mainline `dw9719` driver

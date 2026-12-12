@@ -11,7 +11,7 @@ pkgname=(
   gst-plugin-libcamera
 )
 pkgver=0.7.2
-pkgrel=4.2
+pkgrel=4.3
 pkgdesc="A complex camera support library for Linux, Android, and ChromeOS"
 arch=(aarch64)
 url="https://libcamera.org/"
@@ -44,12 +44,14 @@ source=(
   "0001-libipa-libcamera-Add-the-Sony-IMX351-sensor.patch"
   "0002-libcamera-camera_lens-Keep-the-lens-closed-until-it-.patch"
   "0003-ipa-simple-Add-a-tuning-file-for-the-Sony-IMX351.patch"
+  "0004-ipa-simple-Handle-clipped-pixels-in-the-white-balanc.patch"
 )
 sha512sums=('a5656356617a01a7e8feb535380869d38b7c58139c7f99385af355629d3e1927bbd8847f7bec755c753c72f6b065df76de53c15f9af2e5901e83e7a144a2ddcd'
             '8b54cbdf6ed767ae8d52a14480a4653f4f3a1c2187c4ccf7ceb65eaa60c819cce514122591d6e0c2dfc39d7482739f8fdd4090dbaf63701445510eefc88fb19f'
-            '71c5b8f9ceb0bb91996adf6409bb3b775281ddce14ba1c45d02cf178232f56ad41e049779bce7b0454e60f6e15ecc7b66d27fb01ebc3c64d1af159e17eae4566'
-            'ee2daf7a6e062b3296790bc5afb406c3c37acd427eeb59184b3d975d965904b2de29dc1b3dea5bc12f9008178f20ac3d6de9e224ee6ba74653b58d3dcf8ff559'
-            'd50d24ee0b17ba4f2da0080468ad277673f54859816771a7d57e4e4ddaf7c8e748312d143548c4d0761d3a22d9357355d9c454048d666a4f2526e66d1dbab078')
+            'f9e196515d2f35afccb8147303df4b2a86787f40929dc88dc1aa8e80805a58b592ba4bbbbbed59ec271a4d14619fb51ad7d1ec5a9ae5c6d4d7be56d82a3871cd'
+            '08b68bc3ddae21fe8899e30317bf2aff1613f91458ec5eeb36fd4122cad3d59279eb8f3589ecd15af5e1ff7abcc44068bc898891fec04b6da52312413b9cc9f1'
+            'e0dbf3d7cf989ec1a0bba4f490f2b9d853e21d4aa34d98dbac994ac021b62a41f00c82f09a5317b778761f5c78715e2ecc79767a52621ebd24785d34de1858e9'
+            '3ee5c676a67997182cbf17f3398d9e9f8af34ca96bcd907d11c69f0ece0852d499076503d9835b3c8fa9b29ab025489b9cded3439e2a5888d851d0e32c732b07')
 
 _pick() {
   local p="$1" f d; shift
@@ -67,6 +69,7 @@ prepare() {
   patch -Np1 < ../0001-libipa-libcamera-Add-the-Sony-IMX351-sensor.patch
   patch -Np1 < ../0002-libcamera-camera_lens-Keep-the-lens-closed-until-it-.patch
   patch -Np1 < ../0003-ipa-simple-Add-a-tuning-file-for-the-Sony-IMX351.patch
+  patch -Np1 < ../0004-ipa-simple-Handle-clipped-pixels-in-the-white-balanc.patch
 
   # add version, so that utils/gen-version.sh may rely on it
   printf "%s\n" "$pkgver" > .tarball-version

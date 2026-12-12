@@ -1,11 +1,13 @@
 # libcamera for the Surface Duo
 
-Arch's libcamera 0.7.2 package plus three patches:
+Arch's libcamera 0.7.2 package plus four patches:
 
 1. the IMX351 sensor: gain curve, black level, control delays (all measured)
 2. the lens stays closed until something moves it. Otherwise WirePlumber keeps
    the whole camera module powered
 3. a tuning file with a colour matrix for the sensor
+4. white balance ignores clipped pixels and the exposure avoids large clipped areas.
+   Before, a bright white wall turned green
 
 Build on the phone, in a copy of this folder, and install the result:
 
