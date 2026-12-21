@@ -103,6 +103,31 @@ transfer times out, so it is off.
 - Haptics: DA7280 (`da7280-haptic`), force feedback `FF_CONSTANT`. Works
 - Torch: LED `white:flash`. Works
 
+## Batteries and charging
+
+- Two packs, one per half, each with a BQ27742 gauge: big pack (2707 mAh design) on i2c1, small pack (755 mAh) on
+  i2c17. Microsoft's charger code calls the small one pack1 and the big one pack2
+- One charger, the PM8150B (`qcom_smbx`, patch 0026). Charge voltage 4.40 V, 4.20 V between 45 and 60 degC; charging
+  stops below 0 and above 60 degC. Before patch 0026 the driver used the PMI8998 register scales: the real charge
+  voltage was 4.69 V, the charge current twice the set value, and 1 A was drawn from USB 2.0 ports
+- The small pack charges through a current limiter set by six PM8150L GPIOs (code bits 0-5 = gpio11, gpio10,
+  gpio1-4); gpio8 and gpio5 disconnect pack1 and pack2. The bootloader leaves code 0x03 (42 mA), so before the pack
+  manager the small pack hardly charged and ran flat first
+- Pack manager (`surface-duo-battery-packs`, patch 0028), a port of Microsoft's `ms-chg.c`:
+  - on battery, and on a weak supply (5 V x input limit <= 4.5 W, e.g. a USB 2.0 port): limiter code 0x23, the
+    hardware default. The big pack then charges the small one (about 130 mA measured)
+  - on a stronger supply: charge rate per pack by state of charge (100 / 70 / 50 % of capacity below 50 / 80 /
+    100 %), JEITA per pack, and the small pack's limit set from its gauge current. Measured 2026-12-21 on a wall
+    charger: small pack 470 mA (target 562, within the 100 mA margin), big pack 1.3-1.5 A
+  - a full pack is disconnected while the other still charges; both are reconnected at shutdown
+  - a gauge fault or a persistent imbalance stops charging (Android restarts the phone instead)
+  - state: `/sys/kernel/debug/surface_duo_battery_packs`; `surface_duo_battery_packs.dry_run=1` on the kernel
+    command line computes without driving anything
+- The device tree sets the eight pins to code 0x23 with both packs connected when the pin controller registers, so
+  they are safe even if the pack manager does not load
+- Gauge health reports the BQ27742 cell protector (patch 0027): over-voltage, or "unspecified failure"
+- Not used yet: the SMB1381 second charger (faster charging), USB PD voltages above 5 V
+
 ## Camera
 
 - One IMX351 module for "front" and "rear". Needs `/lib/firmware/sony/imx351.bin`,
