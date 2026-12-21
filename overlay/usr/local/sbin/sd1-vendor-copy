@@ -1,0 +1,55 @@
+#!/bin/sh
+# Copy the sensor DSP files from the phone's own Android partitions into
+# /var/lib/sd1/vendor, so the sensors keep working if Android is removed.
+# Made on the phone from its own partitions, never shipped. Run once (as root);
+# sd1-sensors uses the copy. About 10 MB:
+#   etc/sensors/   sensor configs + sns_reg_config (vendor_a, inside super)
+#   dsp/sdsp/      the sensor DSP's libraries (dsp_a partition)
+# Everything is mounted read-only.
+set -e
+T=/var/lib/sd1/vendor
+part() { blkid -t PARTLABEL="$1" -o device | head -n1; }
+SUPER=$(part super); DSP=$(part dsp_a)
+[ -n "$SUPER" ] && [ -n "$DSP" ] || { echo "no super or dsp_a partition"; exit 1; }
+
+# vendor_a's place inside super: read the dynamic-partition table
+# (geometry at 4 KiB, first metadata slot at 12 KiB)
+set -- $(dd if="$SUPER" bs=4096 count=64 2>/dev/null | python3 -I -c '
+import struct, sys
+d = sys.stdin.buffer.read()
+assert struct.unpack_from("<I", d, 4096)[0] == 0x616c4467, "no super geometry"
+h = 4096 * 3
+assert struct.unpack_from("<I", d, h)[0] == 0x414c5030, "no super metadata"
+base = h + struct.unpack_from("<I", d, h + 8)[0]
+t = [struct.unpack_from("<III", d, h + 80 + 12 * i) for i in range(2)]
+for i in range(t[0][1]):
+    o = base + t[0][0] + i * t[0][2]
+    if d[o:o + 36].split(b"\0")[0] != b"vendor_a":
+        continue
+    first, num = struct.unpack_from("<II", d, o + 40)
+    assert num == 1, "vendor_a has more than one extent"
+    sectors, kind, target = struct.unpack_from("<QIQ", d, base + t[1][0] + first * t[1][2])
+    assert kind == 0, "vendor_a is not a linear extent"
+    print(target, sectors)
+')
+[ -n "$2" ] || { echo "vendor_a not found in super"; exit 1; }
+
+V=$(mktemp -d /run/sd1-vendor.XXXX); Q=$(mktemp -d /run/sd1-dsp.XXXX)
+L=$(losetup -f --show -r -o $(($1 * 512)) --sizelimit $(($2 * 512)) "$SUPER")
+cleanup() { umount "$V" "$Q" 2>/dev/null; losetup -d "$L"; rmdir "$V" "$Q"; }
+trap cleanup EXIT
+mount -t ext4 -o ro "$L" "$V"
+mount -o ro "$DSP" "$Q"
+[ -d "$V/etc/sensors/config" ] && [ -d "$Q/sdsp" ] || { echo "sensor files missing"; exit 1; }
+
+rm -rf "$T.new"; mkdir -p "$T.new/etc" "$T.new/dsp"
+cp -a "$V/etc/sensors" "$T.new/etc/"
+cp -a "$Q/sdsp" "$T.new/dsp/"
+cp -a "$V/build.prop" "$T.new/"
+for d in etc/sensors:"$V/etc/sensors" dsp/sdsp:"$Q/sdsp"; do
+	a=$(cd "${d#*:}" && find . -type f -exec sha256sum {} + | sort | sha256sum)
+	b=$(cd "$T.new/${d%%:*}" && find . -type f -exec sha256sum {} + | sort | sha256sum)
+	[ "$a" = "$b" ] || { echo "copy of ${d%%:*} does not match"; rm -rf "$T.new"; exit 1; }
+done
+rm -rf "$T.old"; [ -d "$T" ] && mv "$T" "$T.old"; mv "$T.new" "$T"; rm -rf "$T.old"
+echo "copied $(du -sh "$T" | cut -f1) to $T ($(grep ro.vendor.build.fingerprint "$T/build.prop" | cut -d= -f2))"

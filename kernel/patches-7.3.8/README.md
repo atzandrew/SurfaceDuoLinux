@@ -34,3 +34,4 @@ GPL-2.0, like the kernel itself (the MIT licence of this repo does not apply).
 | 26 | qcom_smbx: SMB5 register scales on PM8150B | ours: the PMI8998 scales gave a real 4.69 V float voltage, 3.9 A charge current and 1 A on USB 2.0 ports; also SMB5 status order, over-voltage bit, USB voltage, charge_behaviour |
 | 27 | bq27xxx: BQ27742 cell protector in health | ours: over-voltage and protector faults, read as Microsoft's charger code reads them |
 | 28 | Surface Duo battery pack manager | ours: port of the pack balancing in Microsoft's ms-chg.c (GPL-2.0), with its stock values; device tree node and a safe default for the eight PM8150L pins |
+| 29 | fastrpc: message buffer from the remote heap for the sensors PD | upstream submission (Robin Snyders), unchanged: without it the sensor DSP faults at 0x1fffff000 and crashes on the first attach |

@@ -1,0 +1,143 @@
+[
+    {
+        "data": [
+            {
+                "abmLevel": 0,
+                "allowDdcCi": true,
+                "allowSdrSoftwareBrightness": false,
+                "autoBrightnessCurve": [
+                    [
+                        0,
+                        1
+                    ]
+                ],
+                "autoRotation": "Never",
+                "automaticBrightness": false,
+                "brightness": 1,
+                "colorPowerTradeoff": "PreferEfficiency",
+                "colorProfileSource": "sRGB",
+                "connectorName": "DSI-1",
+                "detectedDdcCi": false,
+                "edidHash": "b9f99795329f7b06eeeba786e67c7719",
+                "edidIdentifier": "LGD 1 0 0 2019 0",
+                "edrPolicy": "always",
+                "hdrColorProfileSource": "EDID",
+                "hdrIccProfilePath": "",
+                "highDynamicRange": false,
+                "iccProfilePath": "",
+                "maxBitsPerColor": 0,
+                "mode": {
+                    "cvt": {
+                        "clock": 216190,
+                        "flags": 0,
+                        "hdisplay": 1350,
+                        "hskew": 0,
+                        "hsyncEnd": 1402,
+                        "hsyncStart": 1370,
+                        "htotal": 1954,
+                        "vdisplay": 1800,
+                        "vscan": 0,
+                        "vsyncEnd": 1824,
+                        "vsyncStart": 1820,
+                        "vtotal": 1844
+                    },
+                    "flags": 1
+                },
+                "overscan": 0,
+                "rgbRange": "Automatic",
+                "scale": 2.55,
+                "sdrBrightness": 200,
+                "sdrGamutWideness": 0,
+                "sharpness": 0,
+                "transform": "Normal",
+                "uuid": "317a7da8-386d-420e-8257-71b5e4d61090",
+                "vrrPolicy": "Never",
+                "wideColorGamut": false
+            },
+            {
+                "abmLevel": 0,
+                "allowDdcCi": true,
+                "allowSdrSoftwareBrightness": true,
+                "autoBrightnessCurve": [
+                    [
+                        0,
+                        1
+                    ]
+                ],
+                "autoRotation": "Never",
+                "automaticBrightness": false,
+                "brightness": 1,
+                "colorPowerTradeoff": "PreferEfficiency",
+                "colorProfileSource": "sRGB",
+                "connectorName": "DSI-2",
+                "detectedDdcCi": false,
+                "edidHash": "0bdb9d7ea55bbbf1a60faf2c30f12579",
+                "edidIdentifier": "LGD 1 0 0 2019 0",
+                "edrPolicy": "always",
+                "hdrColorProfileSource": "EDID",
+                "hdrIccProfilePath": "",
+                "highDynamicRange": false,
+                "iccProfilePath": "",
+                "maxBitsPerColor": 0,
+                "mode": {
+                    "cvt": {
+                        "clock": 216190,
+                        "flags": 0,
+                        "hdisplay": 1350,
+                        "hskew": 0,
+                        "hsyncEnd": 1402,
+                        "hsyncStart": 1370,
+                        "htotal": 1954,
+                        "vdisplay": 1800,
+                        "vscan": 0,
+                        "vsyncEnd": 1824,
+                        "vsyncStart": 1820,
+                        "vtotal": 1844
+                    },
+                    "flags": 1
+                },
+                "overscan": 0,
+                "rgbRange": "Automatic",
+                "scale": 2.55,
+                "sdrBrightness": 200,
+                "sdrGamutWideness": 0,
+                "sharpness": 0,
+                "transform": "Normal",
+                "uuid": "7b67eadf-7c23-4f58-b015-98cae0c86bb2",
+                "vrrPolicy": "Never",
+                "wideColorGamut": false
+            }
+        ],
+        "name": "outputs"
+    },
+    {
+        "data": [
+            {
+                "lidClosed": false,
+                "outputs": [
+                    {
+                        "enabled": true,
+                        "outputIndex": 0,
+                        "position": {
+                            "x": 0,
+                            "y": 0
+                        },
+                        "priority": 1,
+                        "replicationSource": ""
+                    },
+                    {
+                        "enabled": true,
+                        "outputIndex": 1,
+                        "position": {
+                            "x": 530,
+                            "y": 0
+                        },
+                        "priority": 2,
+                        "replicationSource": ""
+                    }
+                ]
+            }
+        ],
+        "name": "setups"
+    }
+]

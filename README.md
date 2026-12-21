@@ -10,7 +10,8 @@ Mainline 7.3 stable kernel, Arch ARM rootfs.
 Early bring-up. Currently working (2026-12-11): Linux 7.3.8 with the patches in
 `kernel/patches-7.3.8/` (config `kernel/duo1-738.config`), starting by itself
 from `boot_a` (`docs/partitions.md`): both panels, USB networking + SSH,
-multitouch on both screens, charging, power key (hold 5 s to power off). linuxduobench's v6.19 kernel
+multitouch on both screens, charging, power key (hold 5 s to power off). Sensors (2026-12-21): accelerometer, light, proximity, compass, hinge angle
+and posture through the sensor DSP (`docs/sensors.md`). linuxduobench's v6.19 kernel
 (`kernel/duo1-619.config`) is the fallback. The 7.3 stable target may change. Working from the upstream SM8150 device tree
 (`sm8150-microsoft-surface-duo.dts`) and linuxduobench's 6.19 patch
 series as a reference for driver enablement, adapted to 7.3 stable.

@@ -1,0 +1,14 @@
+[Unit]
+Description=Wait for the Surface Duo sensors
+Requires=sd1-hexagonrpcd.service
+After=sd1-hexagonrpcd.service
+Before=iio-sensor-proxy.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/sd1-sensors wait
+TimeoutStartSec=90
+
+[Install]
+WantedBy=multi-user.target

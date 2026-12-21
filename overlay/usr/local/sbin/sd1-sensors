@@ -1,0 +1,51 @@
+#!/bin/sh
+# Surface Duo sensors: the SLPI sensor DSP reads its configs through
+# hexagonrpcd, then libssc / iio-sensor-proxy can read accelerometer, light,
+# proximity, compass, hinge angle and posture.
+#   sd1-sensors root   build hexagonrpcd's file tree in /run/hexagon-root
+#   sd1-sensors wait   return once the DSP's sensors answer
+# Files come from /var/lib/sd1/vendor (made once by sd1-vendor-copy) and the
+# persist partition (calibration registry, mounted read-only, copied to RAM).
+set -e
+V=/var/lib/sd1/vendor
+R=/run/hexagon-root
+
+case "$1" in
+root)
+	[ -d $V/etc/sensors/config ] || { echo "no $V: run sd1-vendor-copy once"; exit 1; }
+	rm -rf $R; mkdir -p $R/dsp $R/sensors $R/socinfo
+	ln -s $V/dsp/sdsp $R/dsp/sdsp
+	cp -r $V/etc/sensors/config $R/sensors/config
+	# Light/proximity configs ask for an Android property hexagonrpcd cannot
+	# answer: replace it with a condition that is always true (soc_id 339),
+	# and drop the Android 12 duplicates.
+	rm -f $R/sensors/config/surfaceduo_txc_*_a12.json
+	sed -i 's/"ro.build.version.release": *\[ *"11" *\]/"soc_id": [ "339" ]/' $R/sensors/config/surfaceduo_txc_*.json
+	ln -s $V/etc/sensors/sns_reg_config $R/sensors/sns_reg.conf
+	# the DSP writes to its registry: give it a RAM copy of the phone's own
+	P=$(blkid -t PARTLABEL=persist -o device | head -n1)
+	M=$(mktemp -d /run/sd1-persist.XXXX)
+	mount -o ro "$P" $M && cp -a $M/sensors/registry/registry $R/sensors/registry; umount $M; rmdir $M
+	# this sensor firmware picks the Duo's configs by these values
+	for f in soc_id revision; do cat /sys/devices/soc0/$f > $R/socinfo/$f; done
+	echo Surface > $R/socinfo/hw_platform
+	echo MP_A > $R/socinfo/platform_subtype
+	echo 16 > $R/socinfo/platform_subtype_id
+	echo 65536 > $R/socinfo/platform_version
+	for r in /sys/class/remoteproc/remoteproc*; do
+		[ "$(cat $r/name)" = slpi ] || continue
+		[ "$(cat $r/state)" = running ] || echo start > $r/state
+	done
+	for i in $(seq 1 40); do [ -e /dev/fastrpc-sdsp ] && exit 0; sleep 0.5; done
+	echo "no /dev/fastrpc-sdsp"; exit 1 ;;
+wait)
+	# The DSP registers its sensors a few seconds after hexagonrpcd is up.
+	# iio-sensor-proxy started before that reads light as 0 lux for good.
+	for i in $(seq 1 10); do
+		timeout 6 ssccli --sensor light --timeout 3 2>/dev/null | grep -q 'Light sensor measurement' && { echo "sensors answer after $i tries"; exit 0; }
+		sleep 1
+	done
+	echo "light sensor did not answer"; exit 0 ;;
+*)
+	echo "usage: $0 root|wait"; exit 1 ;;
+esac
