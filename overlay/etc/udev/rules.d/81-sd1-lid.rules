@@ -1,0 +1,5 @@
+# Surface Duo virtual lid (sd1-lid): logind and UPower use it, so Plasma's
+# power settings decide what closing does. KWin is kept away from it: with a
+# lid switch, KWin turns one panel off as the "laptop screen" and treats the
+# other as an external monitor, and after resume both panels stayed off.
+SUBSYSTEM=="input", ATTRS{name}=="Surface Duo hinge lid", ENV{LIBINPUT_IGNORE_DEVICE}="1"

@@ -11,6 +11,15 @@ Sensors on the DSP: accelerometer + gyroscope (LSM6DSO, one per half),
 magnetometer (AK991x, one per half), hall (ROHM BU52053NVX), ambient light +
 proximity (TXC PA22A), and Microsoft's own `hinge_angle` and `posture`.
 
+## Status: not started at boot
+
+Suspend breaks it (2026-12-21): at resume the DSP's `sensor_process` crashes
+(`EX:sensor_process:0x1:frpc_dsp:0x6f`). The kernel restarts the SLPI, but the
+FastRPC driver cannot assign its remote-heap pool again (`qcom_scm` assign
+-22) and re-probes in a tight loop: udevd, journald and one core near 100 %.
+Until both are fixed the services are installed but not enabled; start them
+by hand (`systemctl start sd1-sensors sd1-lid`) and do not suspend.
+
 ## Pieces
 
 - Kernel patch 0029 (FastRPC): the sensors PD takes its message buffers from
@@ -41,6 +50,15 @@ Both are on-change sensors: a report about every 100 ms while the hinge moves.
 Measured fold (2026-12-21): closed 8, laptop ~100, flat 176-184, folded back
 360. Posture codes seen: 2 nearly closed, 3 laptop, 5 flat, 7/10/12 while
 folding back, 11 folded back and upright.
+
+## Lid
+
+`sd1-lid` turns the hinge angle into a virtual lid switch (closed below 20
+degrees, open above 30). logind and UPower use it, so Plasma's power settings
+decide what closing does. `81-sd1-lid.rules` hides it from libinput: with a
+lid switch, KWin turns one panel off as the laptop screen and treats the other
+as an external monitor, and after resume both panels stayed off. The hinge
+sensor is no wake source: opening the Duo does not wake it, the power key does.
 
 ## Auto-rotate
 

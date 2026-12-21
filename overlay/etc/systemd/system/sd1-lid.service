@@ -1,0 +1,13 @@
+[Unit]
+Description=Surface Duo lid switch from the hinge angle
+After=systemd-udevd.service
+Before=upower.service
+
+[Service]
+Type=notify
+ExecStart=/usr/local/sbin/sd1-lid
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
