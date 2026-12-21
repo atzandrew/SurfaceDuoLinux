@@ -23,3 +23,11 @@ GPL-2.0, like the kernel itself (the MIT licence of this repo does not apply).
 | 15 | Sony IMX351 camera sensor driver | ours: register tables come from `tools/imx351-firmware.py`, timing is worked out from them |
 | 16 | SMB1381 second charger driver | ours: idle state + monitoring, does not charge |
 | 17 | Duo DT: the remaining I2C devices | ours: SMB1381, camera EEPROM, sensor power domain; chips that are not fitted removed |
+| 18 | wcd934x: no headset detection without a jack | linuxduobench 0051, ported: the Duo has no jack, so no phantom headset |
+| 19 | q6asm-dai: leave a failed prepare retryable | linuxduobench 0053, ported |
+| 20 | q6core: register custom topologies with the DSP | linuxduobench 0068, ported |
+| 21 | q6routing: a backend's own copp topology and calibration | linuxduobench 0069, ported |
+| 22 | q6afe: a port's own topology and calibration | linuxduobench 0070, ported |
+| 23 | sdm845: a link's backend format from the DT | linuxduobench 0071, ported |
+| 24 | q6asm-dai: only offer 16 bit samples | ours: with 24 bit, playback was about 48 dB too quiet and capture too loud |
+| 25 | wsa881x: unmute when the stream starts | ours: the speaker crackled whenever PipeWire opened it without playing |

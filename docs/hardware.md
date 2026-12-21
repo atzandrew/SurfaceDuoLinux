@@ -57,7 +57,7 @@ boot log and the bus itself.
 
 | Bus | Address | Device | State |
 |---|---|---|---|
-| i2c1 (884000) | 0x4a | DA7280 haptics | driver bound, not felt in this check |
+| i2c1 (884000) | 0x4a | DA7280 haptics | works (see Haptics) |
 | | 0x55 | BQ27742 gauge | works |
 | | 0x44 | SMB1381 second charger | `smb1381` (patch 0016): idle + monitoring only |
 | i2c4 (890000) | 0x43 | FSA4480 USB-C audio/SBU switch | driver bound, not tested with a display |
@@ -77,6 +77,31 @@ transfer times out, so it is off.
 - SMB1381 ADC: both thermistors and the USB input voltage are right. Die
   temperature and battery voltage are not with the published formulas (-32 degC,
   5 % too high). Channels 6 to 8 are at 0x3670, Android's bulk read misses them.
+
+## Sound
+
+- Speaker: WSA8815 amplifier ("SpkrLeft") on the WCD9340 codec, SLIMbus, through the ADSP. One mono speaker
+- Microphone: DMIC3 through DEC7, mono. DMIC1, DMIC2 and DMIC3 carry sound, DMIC0, DMIC4 and DMIC5 are silent.
+  A second capture channel (DEC8) arrives 21.6 dB low whichever DMIC it reads, DMIC3 included, so it is left off
+- No headphone jack: patch 0018 stops the codec reporting a phantom headset
+- Speaker tuning runs on the DSP (patches 0020-0023): `avcs-topologies.bin`, `speaker-copp.bin` and
+  `speaker-afe.bin` in `/usr/lib/firmware/updates/qcom/sm8150/microsoft/`, made from the stock vendor image
+  (`/etc/acdbdata/Surface/region/b`) with linuxduobench's `acdb-topologies.py` and `acdb-cal.py` (device 14,
+  `--gain-db 8`). Proprietary, never in git
+- 16 bit only (patch 0024). The amplifier is unmuted when the stream starts (patch 0025), so there is no crackle
+  when PipeWire opens the speaker. Checked 2026-12-21: clean at 10 % and 50 %
+- ALSA profile: `overlay/usr/share/alsa/ucm2/Microsoft/SurfaceDuo/`. The codec's speaker gain stays at 0 dB, the
+  volume slider works in software
+
+## Bluetooth
+
+- WCN3998 over UART. `sd1-start-bluetooth.service` restarts the driver after boot and sets the phone's own address
+  from persist. Works (checked on two boots, 2026-12-11)
+
+## Haptics and torch
+
+- Haptics: DA7280 (`da7280-haptic`), force feedback `FF_CONSTANT`. Works
+- Torch: LED `white:flash`. Works
 
 ## Camera
 
